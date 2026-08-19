@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Radar Battleship — Present Simple vs Present Continuous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#06160e;--panel:#0a2a1a;--neon:#00ff88;--dim:#42a875;--danger:#ff4d68;--miss:#55b7ff;--ink:#c9ffe1}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#123d28 0,#06160e 55%,#020906 100%);color:var(--ink);font-family:"Share Tech Mono",monospace;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,255,136,.025) 4px);z-index:20}
+    button{font:inherit}.app{width:min(980px,94vw);margin:auto;padding:18px 0 32px}
+    header{text-align:center;margin-bottom:18px}.eyebrow{color:var(--neon);letter-spacing:.25em;font-size:12px}h1{margin:5px 0;font-size:clamp(26px,4vw,48px);color:var(--neon);text-shadow:0 0 14px #00ff8877}.subtitle{color:#85d9ae}
+    .hud{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}.chip{border:1px solid #19754a;background:#071d13;padding:8px 12px;box-shadow:inset 0 0 14px #00ff8810}.lamp{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 9px var(--neon);margin-right:7px;animation:pulse 1.2s infinite}
+    .battle{display:grid;grid-template-columns:1fr 1fr;gap:24px}.board-card{position:relative;background:linear-gradient(145deg,#0c301f,#061a11);border:1px solid #167047;padding:16px;box-shadow:0 0 28px #00ff8812,inset 0 0 32px #0008;overflow:hidden}.board-card:after{content:"";position:absolute;left:-15%;right:-15%;height:3px;top:-5%;background:linear-gradient(90deg,transparent,var(--neon),transparent);box-shadow:0 0 16px var(--neon);opacity:.55;animation:scan 4s linear infinite;pointer-events:none;z-index:5}
+    .board-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px;color:var(--neon)}.board-title small{color:#71bc93}.grid-wrap{display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr}.letters{grid-column:2;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#66c998}.numbers{grid-row:2;display:grid;grid-template-rows:repeat(7,1fr);align-items:center;text-align:center;color:#66c998}.grid{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(7,1fr);aspect-ratio:1;border-left:1px solid var(--neon);border-top:1px solid var(--neon);background:radial-gradient(circle at center,#0d3824,#061b12)}
+    .cell{position:relative;border:0;border-right:1px solid #00ff8877;border-bottom:1px solid #00ff8877;background:transparent;color:var(--ink);padding:0;cursor:default}.cell-number{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(9px,1.25vw,15px);color:#8de0b3;z-index:1;pointer-events:none}.enemy .cell:not(.shot):hover{background:#00ff8820;box-shadow:inset 0 0 12px #00ff8888;cursor:crosshair}.enemy .cell:not(.shot):hover .cell-number{color:#fff}.cell.ship:before{content:"";position:absolute;inset:15%;border:1px solid #38d58c;background:#14613d;border-radius:22%;box-shadow:0 0 8px #00ff8866}.cell.ship .cell-number{color:#d6ffe8}.cell.shot .cell-number{opacity:.18}.cell.shot:after{content:"×";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(16px,2.4vw,30px);font-weight:bold;z-index:3}.cell.hit{background:#5b101d}.cell.hit:after{color:#fff;text-shadow:0 0 8px var(--danger)}.cell.miss{background:#103753}.cell.miss:after{content:"•";color:#9bd9ff}.cell.sunk{z-index:2;animation:sunkFlash .38s 6 alternate;background:#9b1028!important;box-shadow:inset 0 0 22px var(--danger),0 0 12px var(--danger)}.cell.sunk:after{color:#fff!important;text-shadow:0 0 10px #fff,0 0 18px var(--danger)}.cell.reveal:before{content:"";position:absolute;inset:13%;border:1px dashed #ffd76a;background:#8c6a1266}.cell.wrong{background:#4a2840}.cell.wrong:after{content:"×";color:#ff9bb0}
+    .legend{display:flex;gap:14px;margin-top:12px;font-size:12px;color:#75c99c;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px}.status{margin:18px auto 0;min-height:52px;display:grid;place-items:center;text-align:center;border:1px solid #176741;background:#061b12;color:var(--neon);padding:10px;letter-spacing:.04em}
+    .modal{position:fixed;inset:0;background:#010805e8;display:none;place-items:center;padding:18px;z-index:50}.modal.open{display:grid}.dialog{width:min(720px,96vw);background:#092719;border:1px solid var(--neon);box-shadow:0 0 42px #00ff8844;padding:24px;position:relative}.dialog h2{color:var(--neon);margin:0 0 8px}.question{font-size:clamp(18px,3vw,27px);line-height:1.35;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{min-height:58px;text-align:left;color:var(--ink);border:1px solid #21875a;background:#0d3624;padding:11px;cursor:pointer}.answer:hover,.answer:focus{outline:none;background:#145536;box-shadow:0 0 12px #00ff8850}.answer.correct{border-color:var(--neon);background:#087342}.answer.wrong-answer{border-color:var(--danger);background:#741c2c}.progress{color:#6fc294;font-size:13px}.result-title{font-size:clamp(40px,8vw,88px);text-align:center;margin:8px 0;text-shadow:0 0 22px currentColor}.victory{color:var(--neon)}.defeat{color:var(--danger)}.result-copy{text-align:center;font-size:18px}.restart{display:block;margin:22px auto 0;padding:12px 22px;color:#04130c;background:var(--neon);border:0;cursor:pointer;box-shadow:0 0 18px #00ff8877}.mute{position:fixed;right:12px;top:12px;z-index:30;background:#071d13;color:var(--neon);border:1px solid #167047;padding:8px;cursor:pointer}
+    @keyframes scan{to{top:105%}}@keyframes pulse{50%{opacity:.35}}@keyframes sunkFlash{from{filter:brightness(.7);opacity:.55}to{filter:brightness(2);opacity:1}}
+    @media(max-width:780px){.battle{grid-template-columns:1fr}.board-card{padding:10px}.answers{grid-template-columns:1fr}.app{padding-top:55px}}
+
+    /* Light-blue 3D theme */
+    :root{
+      --bg:#dff4ff;
+      --panel:#f4fbff;
+      --neon:#0969da;
+      --dim:#4f83bd;
+      --danger:#e6425e;
+      --miss:#61b9f2;
+      --ink:#123a63;
+      --line:#7ebbe7;
+      --deep:#064f9e;
+    }
+    body{
+      background:
+        radial-gradient(circle at 12% 8%,rgba(255,255,255,.98) 0 7%,transparent 28%),
+        radial-gradient(circle at 88% 20%,rgba(91,185,244,.28),transparent 30%),
+        linear-gradient(145deg,#edfaff 0%,#cceeff 48%,#acd9f5 100%);
+      color:var(--ink);
+    }
+    body:before{
+      background:
+        linear-gradient(rgba(24,111,184,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(24,111,184,.035) 1px,transparent 1px);
+      background-size:28px 28px;
+      z-index:-1;
+    }
+    body:after{
+      content:"";position:fixed;inset:auto -10vw -18vw auto;width:55vw;height:55vw;
+      border-radius:50%;background:#55b8f333;filter:blur(2px);pointer-events:none;z-index:-1;
+    }
+    .app{width:min(1040px,94vw);padding:28px 0 42px}
+    header{margin-bottom:22px}.eyebrow{color:#3176b8;font-weight:bold}.subtitle{color:#3f75a8}
+    h1{color:#075eb8;text-shadow:0 2px 0 #fff,0 8px 20px #4d9dd85c;letter-spacing:.04em}
+    .hud{gap:14px;margin:18px 0 24px}
+    .chip{
+      border:1px solid #9bccef;border-radius:12px;background:linear-gradient(145deg,#fff,#ddecf8);
+      padding:10px 14px;box-shadow:0 7px 14px #397fa42d,inset 1px 1px 0 #fff;color:#245d92;
+    }
+    .chip b{color:#075eb8}.lamp{background:#1787e8;box-shadow:0 0 0 4px #1787e824,0 0 10px #1787e8}
+    .battle{gap:28px;perspective:1200px}
+    .board-card{
+      background:linear-gradient(145deg,#ffffff,#d9eefb);border:1px solid #8fc4e9;border-radius:22px;
+      padding:19px;box-shadow:0 20px 35px #326c9133,0 5px 10px #397fa42b,inset 1px 1px 0 #fff;
+      overflow:hidden;transform:rotateX(1.5deg);transform-origin:center bottom;
+    }
+    .board-card:before{
+      content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:linear-gradient(125deg,rgba(255,255,255,.8),transparent 30% 75%,rgba(20,112,190,.08));
+    }
+    .board-card:after{height:2px;background:linear-gradient(90deg,transparent,#2899e8,transparent);box-shadow:0 0 12px #2899e8;opacity:.28}
+    .board-title{position:relative;color:#075eb8;font-weight:bold;text-shadow:0 1px #fff}.board-title small{color:#5485ad}
+    .grid-wrap{position:relative;filter:drop-shadow(0 9px 10px #246b9630)}
+    .letters,.numbers{color:#3778ad;font-weight:bold;text-shadow:0 1px #fff}
+    .grid{
+      border:1px solid #66aee0;border-radius:8px;overflow:hidden;
+      background:linear-gradient(145deg,#cdeeff,#f2fbff 48%,#b9e2f9);
+      box-shadow:inset 5px 6px 13px #5d9cc74a,inset -4px -4px 10px #fff,0 3px 0 #397cac;
+    }
+    .cell{border-right:1px solid #75b7e4;border-bottom:1px solid #75b7e4;color:#174d7b;text-shadow:0 1px #fff;transition:background .15s,box-shadow .15s,transform .15s}
+    .cell-number{color:#397cac;font-weight:bold}.enemy .cell:not(.shot):hover{background:#65bdf052;box-shadow:inset 0 0 14px #2b8ed178;cursor:crosshair;transform:translateY(-1px)}
+    .enemy .cell:not(.shot):hover .cell-number{color:#074f96}
+    .cell.ship:before{inset:14%;border:1px solid #196eb1;background:linear-gradient(145deg,#74c7f3,#1878c3);border-radius:25%;box-shadow:inset 2px 2px 3px #c8f1ff,inset -3px -3px 5px #075a9d,0 3px 5px #135d913d}
+    .cell.ship .cell-number{color:#fff;text-shadow:0 1px 2px #07518f}.cell.hit{background:linear-gradient(145deg,#ff8091,#b8203d)}.cell.miss{background:linear-gradient(145deg,#8bd4fa,#3a9cdb)}
+    .cell.miss:after{color:#fff;text-shadow:0 1px 3px #1870aa}.cell.sunk{background:#d72f50!important;box-shadow:inset 0 0 22px #9b1028,0 0 12px #e6425e}
+    .cell.reveal:before{border-color:#d39214;background:#ffd76688}.cell.wrong{background:#cba9c3}
+    .legend{position:relative;color:#4d789e}.legend i{border-radius:3px;box-shadow:inset 1px 1px 1px #ffffff99,0 1px 2px #24587c55}
+    .status{
+      border:1px solid #8dc4e9;border-radius:14px;background:linear-gradient(145deg,#fff,#d9effc);color:#075eb8;
+      box-shadow:0 10px 22px #397fa42b,inset 1px 1px 0 #fff;font-weight:bold;
+    }
+    .modal{background:#b7ddf0c9;backdrop-filter:blur(8px)}
+    .dialog{background:linear-gradient(145deg,#fff,#dceffc);border:1px solid #73b4e2;border-radius:22px;box-shadow:0 28px 70px #164e7670,inset 1px 1px 0 #fff;padding:28px;color:var(--ink)}
+    .dialog h2{color:#075eb8}.progress{color:#507fa8}
+    .answer{
+      color:#174b78;border:1px solid #8fc4e7;border-radius:11px;background:linear-gradient(145deg,#fff,#d9edf9);
+      box-shadow:0 5px 0 #72a9cc,0 8px 14px #316f9725;transition:transform .12s,box-shadow .12s,background .12s;
+    }
+    .answer:hover,.answer:focus{background:linear-gradient(145deg,#e9f8ff,#bfe5fb);box-shadow:0 3px 0 #4c91bf,0 6px 12px #316f9733;transform:translateY(2px)}
+    .answer.correct{border-color:#19875c;background:linear-gradient(145deg,#7fe1bc,#2aa978);color:#073c2b}.answer.wrong-answer{border-color:#bd2945;background:linear-gradient(145deg,#ff8c9d,#d93856);color:#fff}
+    .restart{color:#fff;background:linear-gradient(#248ee8,#0966bd);border:1px solid #07569f;border-radius:10px;box-shadow:0 6px 0 #064982,0 10px 18px #1e67984d;text-shadow:0 1px 2px #06457b}
+    .restart:active{transform:translateY(4px);box-shadow:0 2px 0 #064982,0 5px 10px #1e67984d}
+    .mute{top:14px;right:14px;background:linear-gradient(145deg,#fff,#d9edf9);color:#075eb8;border:1px solid #87bee4;border-radius:10px;box-shadow:0 5px 0 #6da4ca,0 8px 15px #316f972b}
+    .victory{color:#087bc7}.defeat{color:var(--danger)}
+    @media(max-width:780px){.board-card{padding:12px;border-radius:17px;transform:none}.battle{gap:20px}.app{padding-top:64px}.dialog{padding:20px}}
+  </style>
+</head>
+<body>
+  <button class="mute" id="mute" aria-label="Toggle sound">SOUND: ON</button>
+  <main class="app">
+    <header><div class="eyebrow">GRAMMAR DEFENCE SYSTEM</div><h1>RADAR BATTLESHIP</h1><div class="subtitle">Present Simple vs Present Continuous</div></header>
+    <div class="hud"><div class="chip"><span class="lamp"></span><span id="turn">YOUR TURN</span></div><div class="chip">YOU: <b id="playerHits">0</b>/16</div><div class="chip">COMPUTER: <b id="computerHits">0</b>/16</div><div class="chip">QUESTIONS: <b id="qCount">0</b>/30+</div></div>
+    <section class="battle">
+      <div class="board-card"><div class="board-title"><span>YOUR FLEET</span><small>DEFEND</small></div><div class="grid-wrap"><div class="letters"></div><div class="numbers"></div><div class="grid player" id="playerGrid"></div></div><div class="legend"><span><i style="background:#14613d"></i>ship</span><span><i style="background:#5b101d"></i>hit</span><span><i style="background:#103753"></i>miss</span></div></div>
+      <div class="board-card"><div class="board-title"><span>ENEMY WATERS</span><small>CLICK TO FIRE</small></div><div class="grid-wrap"><div class="letters"></div><div class="numbers"></div><div class="grid enemy" id="enemyGrid"></div></div><div class="legend"><span><i style="background:#5b101d"></i>hit</span><span><i style="background:#103753"></i>miss</span></div></div>
+    </section>
+    <div class="status" id="status">Choose a coordinate in enemy waters.</div>
+  </main>
+  <div class="modal" id="quizModal" role="dialog" aria-modal="true"><div class="dialog"><div class="progress" id="qProgress"></div><h2>IDENTIFY THE CORRECT FORM</h2><div class="question" id="question"></div><div class="answers" id="answers"></div></div></div>
+  <div class="modal" id="resultModal"><div class="dialog"><div class="result-title" id="resultTitle"></div><div class="result-copy" id="resultCopy"></div><button class="restart" id="restart">NEW BATTLE</button></div></div>
+<script>
+(()=>{'use strict';
+const SIZE=7,FLEET=[4,3,3,2,2,2],letters='ABCDEFG';
+const QUESTIONS=[
+['Tom ___ football every Monday.',['plays','is playing','play','playing'],0],
+['Look! The dog ___ in the garden.',['runs','run','is running','running'],2],
+['We usually ___ breakfast at 8 o’clock.',['are having','has','having','have'],3],
+['Mum ___ dinner at the moment.',['cooks','is cooking','cook','cooking'],1],
+['I ___ my teeth every morning.',['am brushing','brush','brushes','brushing'],1],
+['Listen! The baby ___.',['cries','cry','is crying','crying'],2],
+['My friends often ___ computer games.',['play','are playing','plays','playing'],0],
+['Today, Ben ___ his new jacket.',['wears','wear','is wearing','wearing'],2],
+['Kate never ___ late for school.',['is coming','come','comes','coming'],2],
+['We ___ an English test right now.',['write','writes','are writing','writing'],2],
+['Dad ___ the car once a week.',['washes','is washing','wash','washing'],0],
+['The children ___ TV at the moment.',['watch','watches','are watching','watching'],2],
+['Sam and Leo ___ to the park at weekends.',['goes','are going','go','going'],2],
+['I ___ to my teacher now.',['listen','listens','am listening','listening'],2],
+['Anna always ___ her homework after school.',['do','is doing','does','doing'],2],
+['What ___ you doing right now?',['do','are','is','does'],1],
+['Your brother ___ tennis every week.',['play','plays','is playing','playing'],1],
+['They ___ not sleeping at the moment.',['do','is','are','does'],2],
+['Lucy ___ not eat meat.',['is','do','does','are'],2],
+['We ___ our grandparents every month.',['are visiting','visits','visit','visiting'],2],
+['Look! It ___.',['snows','snow','is snowing','snowing'],2],
+['My cat sometimes ___ on my bed.',['sleep','sleeps','is sleeping','sleeping'],1],
+['The boys ___ basketball today.',['play','plays','are playing','playing'],2],
+['I usually ___ books in the evening.',['read','am reading','reads','reading'],0],
+['She ___ a blue dress at the moment.',['wear','wears','is wearing','wearing'],2],
+['Peter ___ his room every Saturday.',['tidy','tidies','is tidying','tidying'],1],
+['Why ___ you laughing now?',['do','does','are','is'],2],
+['My parents ___ coffee in the morning.',['drink','drinks','are drinking','drinking'],0],
+['Today, we ___ lunch at school.',['have','has','are having','having'],2],
+['He ___ his bike twice a week.',['ride','rides','is riding','riding'],1],
+['Listen! Someone ___ the piano.',['plays','play','is playing','playing'],2],
+['Our teacher often ___ us interesting stories.',['tell','tells','is telling','telling'],1],
+['The birds ___ in the sky now.',['fly','flies','are flying','flying'],2],
+['I ___ my cousin every year.',['am visiting','visits','visit','visiting'],2],
+['Nina ___ her new book right now.',['reads','read','is reading','reading'],2],
+['They usually ___ to school.',['walk','walks','are walking','walking'],0],
+['Jack ___ not watching TV now.',['does','do','is','are'],2],
+['We sometimes ___ pizza on Fridays.',['eat','eats','are eating','eating'],0],
+['At the moment, the teacher ___ on the board.',['writes','write','is writing','writing'],2],
+['My sister ___ French three times a week.',['study','studies','is studying','studying'],1]
+];
+// Add 60 more coordinate-safe questions so even a 100-shot battle never repeats one.
+const GENERATED=[
+['Emma','play','plays','playing','tennis'],['The boys','run','runs','running','in the park'],['I','read','reads','reading','a book'],['Dad','go','goes','going','to work'],['We','write','writes','writing','in our notebooks'],['Sophie','draw','draws','drawing','a picture'],['They','watch','watches','watching','TV'],['Max','carry','carries','carrying','his school bag'],['My friends','help','helps','helping','their teacher'],['The girl','open','opens','opening','the window'],['You','listen','listens','listening','to music'],['Grandma','cook','cooks','cooking','dinner'],['Our dog','play','plays','playing','with a ball'],['The students','answer','answers','answering','the questions'],['Leo','eat','eats','eating','an apple'],['I','wear','wears','wearing','a T-shirt'],['Mia','sing','sings','singing','a song'],['We','learn','learns','learning','new words'],['The twins','walk','walks','walking','to school'],['My uncle','ride','rides','riding','his bike'],['You','wash','washes','washing','the dishes'],['Olivia','take','takes','taking','a photo'],['The children','make','makes','making','a toy house'],['I','look','looks','looking','at the picture'],['Our teacher','speak','speaks','speaking','English'],['They','drink','drinks','drinking','juice'],['Harry','close','closes','closing','the door'],['We','do','does','doing','our homework'],['My brother','brush','brushes','brushing','his teeth'],['The players','jump','jumps','jumping','in the playground']
+];
+const PS_MARKERS=['every day','on Mondays','every week','in the morning','at weekends','twice a month'];
+const PC_MARKERS=['now','right now','at the moment','today'];
+function continuousSentence(marker,subject,object){
+  // Look! and Listen! introduce a new sentence. Other markers sound natural at the end.
+  if(marker==='Look!'||marker==='Listen!')return `${marker} ${subject} ___ ${object}.`;
+  return `${subject} ___ ${object} ${marker}.`;
+}
+GENERATED.forEach((g,i)=>{const[subj,base,third,ing,obj]=g;const plural=/^(I|You|We|They|The boys|My friends|The students|The twins|The children|The players)$/.test(subj);const be=subj==='I'?'am':plural?'are':'is';const wrongBe=be==='is'?'are':'is';const options=[base,third,`${be} ${ing}`,`${wrongBe} ${ing}`];const pcMarker=PC_MARKERS[i%PC_MARKERS.length];QUESTIONS.push([`${subj} ___ ${obj} ${PS_MARKERS[i%PS_MARKERS.length]}.`,options,plural?0:1],[continuousSentence(pcMarker,subj,obj),options,2])});
+let playerBoard,enemyBoard,currentTarget=null,locked=false,questionDeck=[],qUsed=0,aiQueue=[],soundOn=true,audio=null;
+const $=s=>document.querySelector(s),shuffle=a=>{for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function emptyBoard(){return Array.from({length:SIZE},()=>Array(SIZE).fill(null))}
+function placeFleet(){const cells=emptyBoard(),ships=[];for(const len of FLEET){let placed=false;for(let tries=0;tries<5000&&!placed;tries++){const horizontal=Math.random()<.5;const r=Math.floor(Math.random()*(horizontal?SIZE:SIZE-len+1));const c=Math.floor(Math.random()*(horizontal?SIZE-len+1:SIZE));const coords=Array.from({length:len},(_,i)=>[r+(horizontal?0:i),c+(horizontal?i:0)]);const valid=coords.every(([rr,cc])=>{for(let y=Math.max(0,rr-1);y<=Math.min(SIZE-1,rr+1);y++)for(let x=Math.max(0,cc-1);x<=Math.min(SIZE-1,cc+1);x++)if(cells[y][x])return false;return true});if(valid){const ship={coords,hits:new Set(),sunk:false};coords.forEach(([rr,cc])=>cells[rr][cc]=ship);ships.push(ship);placed=true}}if(!placed)return placeFleet()}return{cells,ships,shots:new Set()}}
+function labels(){document.querySelectorAll('.letters').forEach(el=>el.innerHTML=[...letters].map(x=>`<span>${x}</span>`).join(''));document.querySelectorAll('.numbers').forEach(el=>el.innerHTML=Array.from({length:SIZE},(_,i)=>`<span>${i+1}</span>`).join(''))}
+function cellNumber(r,c){return r*SIZE+c+1}
+function drawBoard(el,board,showShips){el.innerHTML='';for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const b=document.createElement('button');b.className='cell';b.dataset.r=r;b.dataset.c=c;const num=cellNumber(r,c);b.setAttribute('aria-label',`Cell ${num}`);b.innerHTML=`<span class="cell-number">${num}</span>`;const key=`${r},${c}`,ship=board.cells[r][c];if(showShips&&ship)b.classList.add('ship');if(board.shots.has(key)){b.classList.add('shot',ship?'hit':'miss');if(ship?.sunk)b.classList.add('sunk')}el.appendChild(b)}}
+function tone(kind){
+  if(!soundOn)return;
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    audio??=new AudioCtx();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+    const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+    o.connect(g);g.connect(audio.destination);
+    let duration=.36;
+    if(kind==='ping'){duration=.05;o.type='sine';o.frequency.setValueAtTime(850,t);g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.045)}
+    else if(kind==='hit'){duration=.26;o.type='sawtooth';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.22);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25)}
+    else{o.type='sine';o.frequency.setValueAtTime(270,t);o.frequency.exponentialRampToValueAtTime(110,t+.32);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.35)}
+    o.start(t);o.stop(t+duration);
+  }catch(e){console.warn('Sound is unavailable; gameplay continues.',e)}
+}
+function nextQuestion(){if(!questionDeck.length)questionDeck=shuffle(QUESTIONS.map((_,i)=>i));return QUESTIONS[questionDeck.pop()]}
+function ask(r,c){if(locked||enemyBoard.shots.has(`${r},${c}`))return;locked=true;currentTarget=[r,c];const q=nextQuestion();qUsed++;$('#qCount').textContent=qUsed;$('#qProgress').textContent=`TARGET CELL ${cellNumber(r,c)} • QUESTION ${qUsed}`;$('#question').textContent=q[0];const order=shuffle([0,1,2,3]);$('#answers').innerHTML='';order.forEach(i=>{const b=document.createElement('button');b.className='answer';b.textContent=q[1][i];b.onclick=()=>answer(i===q[2],b,q[1][q[2]]);$('#answers').appendChild(b)});$('#quizModal').classList.add('open')}
+function answer(correct,button,correctText){document.querySelectorAll('.answer').forEach(b=>b.disabled=true);if(correct){button.classList.add('correct');$('#status').textContent='Correct! Shot confirmed.'}else{button.classList.add('wrong-answer');[...document.querySelectorAll('.answer')].find(b=>b.textContent===correctText)?.classList.add('correct');$('#status').textContent=`Incorrect. Correct answer: ${correctText}. Shot cancelled.`}setTimeout(()=>{$('#quizModal').classList.remove('open');playerShot(correct)},720)}
+function fire(board,r,c,forcedMiss=false){const key=`${r},${c}`;board.shots.add(key);const ship=forcedMiss?null:board.cells[r][c];if(ship){ship.hits.add(key);if(ship.hits.size===ship.coords.length)ship.sunk=true;return{hit:true,sunk:ship.sunk,ship}}return{hit:false,sunk:false}}
+function playerShot(correct){
+  const[r,c]=currentTarget;
+  if(!correct){
+    // A wrong grammar answer does not reveal or mark the chosen coordinate.
+    // The same cell remains available for a later attempt.
+    $('#status').textContent=`Shot at cell ${cellNumber(r,c)} cancelled. The cell is still available.`;
+    $('#turn').textContent='COMPUTER TURN';
+    setTimeout(computerTurn,850);
+    return;
+  }
+  const res=fire(enemyBoard,r,c);
+  drawBoard($('#enemyGrid'),enemyBoard,false);
+  tone(res.hit?'hit':'miss');
+  if(res.sunk)$('#status').textContent='Enemy ship destroyed!';
+  else if(res.hit)$('#status').textContent='Direct hit!';
+  else $('#status').textContent='Splash. No ship at this coordinate.';
+  updateHud();
+  if(checkEnd())return;
+  $('#turn').textContent='COMPUTER TURN';
+  setTimeout(computerTurn,850);
+}
+function neighbors(r,c){return shuffle([[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>y>=0&&y<SIZE&&x>=0&&x<SIZE&&!playerBoard.shots.has(`${y},${x}`)))}
+function computerTurn(){let target;while(aiQueue.length&&!target){const t=aiQueue.shift();if(!playerBoard.shots.has(`${t[0]},${t[1]}`))target=t}if(!target){const free=[];for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!playerBoard.shots.has(`${r},${c}`))free.push([r,c]);target=free[Math.floor(Math.random()*free.length)]}const[r,c]=target,res=fire(playerBoard,r,c);if(res.hit&&!res.sunk)aiQueue.push(...neighbors(r,c));if(res.sunk)aiQueue=[];drawBoard($('#playerGrid'),playerBoard,true);tone(res.hit?'hit':'miss');$('#status').textContent=`Computer fired at cell ${cellNumber(r,c)}: ${res.hit?(res.sunk?'SHIP DESTROYED!':'HIT!'):'miss.'}`;updateHud();if(checkEnd())return;locked=false;$('#turn').textContent='YOUR TURN';setTimeout(()=>$('#status').textContent='Choose a numbered cell in enemy waters.',650)}
+function hits(board){return board.ships.reduce((n,s)=>n+s.hits.size,0)}
+function updateHud(){$('#playerHits').textContent=hits(enemyBoard);$('#computerHits').textContent=hits(playerBoard)}
+function revealAll(){drawBoard($('#playerGrid'),playerBoard,true);drawBoard($('#enemyGrid'),enemyBoard,false);enemyBoard.ships.forEach(s=>s.coords.forEach(([r,c])=>$(`#enemyGrid .cell[data-r="${r}"][data-c="${c}"]`)?.classList.add('reveal')))}
+function checkEnd(){const won=enemyBoard.ships.every(s=>s.sunk),lost=playerBoard.ships.every(s=>s.sunk);if(!won&&!lost)return false;locked=true;revealAll();const title=$('#resultTitle');title.textContent=won?'VICTORY':'DEFEAT';title.className=`result-title ${won?'victory':'defeat'}`;$('#resultCopy').textContent=won?'All enemy ships destroyed. Grammar radar: flawless.':'Your fleet has been destroyed. Recalibrate and try again.';setTimeout(()=>$('#resultModal').classList.add('open'),2400);return true}
+function validate(board){const unique=new Set();for(const s of board.ships)for(const [r,c] of s.coords){const k=`${r},${c}`;if(unique.has(k))return false;unique.add(k);for(let y=Math.max(0,r-1);y<=Math.min(SIZE-1,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(SIZE-1,c+1);x++){const other=board.cells[y][x];if(other&&other!==s)return false}}return unique.size===16&&board.ships.map(s=>s.coords.length).sort().join(',')==='2,2,2,3,3,4'}
+function start(){playerBoard=placeFleet();enemyBoard=placeFleet();if(!validate(playerBoard)||!validate(enemyBoard))throw Error('Invalid fleet');currentTarget=null;locked=false;questionDeck=shuffle(QUESTIONS.map((_,i)=>i));qUsed=0;aiQueue=[];$('#qCount').textContent='0';$('#turn').textContent='YOUR TURN';$('#status').textContent='Choose a numbered cell in enemy waters.';$('#resultModal').classList.remove('open');drawBoard($('#playerGrid'),playerBoard,true);drawBoard($('#enemyGrid'),enemyBoard,false);updateHud()}
+$('#enemyGrid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)ask(+c.dataset.r,+c.dataset.c)});$('#enemyGrid').addEventListener('mouseover',e=>{if(e.target.classList.contains('cell')&&!e.target.classList.contains('shot'))tone('ping')});$('#restart').onclick=start;$('#mute').onclick=()=>{soundOn=!soundOn;$('#mute').textContent=`SOUND: ${soundOn?'ON':'OFF'}`};labels();start();
+})();
+</script>
+</body>
+</html>
